@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neotvárať 💘</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #ffd1e8 0, #ff8fab 40%, #ff4d6d 100%);
+      overflow: hidden;
+      position: relative;
+      color: #fff;
+      padding: 16px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,0.35);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 18px 50px rgba(0,0,0,0.35);
+      padding: 24px 20px 20px;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    h1 {
+      font-size: 1.9rem;
+      margin-bottom: 8px;
+    }
+
+    .sub {
+      font-size: 0.98rem;
+      opacity: 0.95;
+      margin-bottom: 16px;
+    }
+
+    .hint {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      margin-bottom: 20px;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 14px;
+      position: relative;
+      min-height: 70px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 12px 26px;
+      font-size: 1.05rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      transition: all 0.25s ease-out;
+      outline: none;
+      position: relative;
+      z-index: 3;
+    }
+
+    .btn-yes {
+      background: linear-gradient(135deg,#ff477e,#ff6b9d,#ffba08);
+      color: #fff;
+      min-width: 130px;
+    }
+
+    .btn-no {
+      background: #fff;
+      color: #ff4d6d;
+      min-width: 100px;
+      position: relative;
+    }
+
+    .tries {
+      font-size: 0.88rem;
+      opacity: 0.95;
+    }
+
+    .tries span {
+      font-weight: 700;
+      color: #ffe066;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      padding: 16px;
+    }
+
+    .overlay-inner {
+      background: #fff;
+      border-radius: 22px;
+      padding: 22px 18px;
+      max-width: 360px;
+      text-align: center;
+      color: #ff0054;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+      animation: pop 0.35s ease-out;
+    }
+
+    .overlay-inner h2 {
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+    }
+
+    .overlay-inner p {
+      font-size: 0.95rem;
+      color: #c9184a;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.6); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .heart {
+      position: absolute;
+      font-size: 18px;
+      animation: fall 5s linear forwards;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-10vh) scale(0.4); opacity: 0; }
+      15% { opacity: 1; }
+      100% { transform: translateY(110vh) scale(1.1); opacity: 0; }
+    }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 1.6rem; }
+      .sub { font-size: 0.9rem; }
+      .hint { font-size: 0.85rem; }
+      button { padding: 10px 22px; font-size: 0.98rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Budeš môj Valentín? 💘</h1>
+    <p class="sub">Úprimne verím, že existuje len jedna správna odpoveď...</p>
+    <p class="hint">Skús ťuknúť na „Nie“ – vsadím sa, že sa ti to nepodarí. 😏</p>
+
+    <div class="buttons">
+      <button class="btn-yes" id="yesBtn">ÁNO, samozrejme! 💖</button>
+      <button class="btn-no" id="noBtn">Nie 🙈</button>
+    </div>
+
+    <p class="tries">Pokusy o „Nie“: <span id="triesCount">0</span></p>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="overlay-inner">
+      <h2>Yaaay! Milujem Ťa 💞</h2>
+      <p>Práve si spravila môj Valentín dokonalým. Sľubujem, že ťa budem rozmaznávať každý deň, nielen 14. februára. 💝</p>
+    </div>
+  </div>
+
+  <div class="hearts" id="hearts"></div>
+
+  <script>
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const triesSpan = document.getElementById('triesCount');
+    const overlay = document.getElementById('overlay');
+    const hearts = document.getElementById('hearts');
+
+    // Počet otvorení stránky – iný text na ÁNO každýkrát
+    let openCount = Number(localStorage.getItem('valentinOpenCount') || 0);
+    openCount++;
+    localStorage.setItem('valentinOpenCount', openCount);
+
+    const yesMessages = [
+      "ÁNO, samozrejme! 💖",
+      "Jasné, že ÁNO! 💘",
+      "Bez teba by nebol Valentín 💕",
+      "ÁNO – navždy s tebou 💍",
+      "Do konca života len ÁNO s tebou 💞",
+      "ÁNO, aj tisíci krát 💗",
+      "ÁNO – ty, ja a nekonečno 💫"
+    ];
+
+    const yesIndex = (openCount - 1) % yesMessages.length;
+    yesBtn.textContent = yesMessages[yesIndex];
+
+    let tries = 0;
+    let yesScale = 1;
+
+    // Klik / dotyk na ÁNO
+    yesBtn.addEventListener('click', () => {
+      overlay.style.display = 'flex';
+      startHearts();
+    });
+
+    // Funkcia na utekajúce NIE
+    function moveNo() {
+      tries++;
+      triesSpan.textContent = tries;
+
+      yesScale += 0.08;
+      yesBtn.style.transform = `scale(${yesScale})`;
+      if (yesScale > 1.6) {
+        yesBtn.textContent = "Vidíš? Aj tak povieš ÁNO 💘";
+      }
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const btnRect = noBtn.getBoundingClientRect();
+      const maxX = w - btnRect.width - 20;
+      const maxY = h - btnRect.height - 40;
+
+      const x = 10 + Math.random() * maxX;
+      const y = 20 + Math.random() * maxY;
+
+      noBtn.style.position = 'fixed';
+      noBtn.style.left = x + 'px';
+      noBtn.style.top = y + 'px';
+      noBtn.style.transform = 'scale(1.02) rotate(' + (Math.random()*10-5) + 'deg)';
+
+      if (tries === 2) noBtn.textContent = 'Naozaj NIE? 😼';
+      if (tries === 4) noBtn.textContent = 'Prosím, povedz radšej ÁNO 💗';
+      if (tries === 6) noBtn.textContent = 'To NIE nefunguje 😏';
+      if (tries >= 8) noBtn.textContent = 'Ok, vzdávam sa... ÁNO je jediná možnosť 💘';
+    }
+
+    // Myš
+    noBtn.addEventListener('mouseenter', moveNo);
+    noBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      moveNo();
+    });
+
+    // Dotyk (mobil)
+    noBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      moveNo();
+    }, { passive: false });
+
+    // Srdiečkový dážď
+    function startHearts() {
+      for (let i = 0; i < 80; i++) {
+        setTimeout(createHeart, i * 60);
+      }
+      setInterval(createHeart, 220);
+    }
+
+    function createHeart() {
+      const el = document.createElement('div');
+      el.className = 'heart';
+      const icons = ['💖','💘','💕','💗','💝','✨'];
+      el.textContent = icons[Math.floor(Math.random() * icons.length)];
+      el.style.left = Math.random() * 100 + '%';
+      el.style.fontSize = (16 + Math.random() * 18) + 'px';
+      el.style.animationDuration = (4 + Math.random() * 3) + 's';
+      hearts.appendChild(el);
+      setTimeout(() => el.remove(), 7000);
+    }
+  </script>
+</body>
+</html>
